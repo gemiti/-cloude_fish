@@ -98,17 +98,19 @@ function formatPlaceLabel(item){
    ===================================================================== */
 async function fetchWeather(lat, lon){
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-    `&hourly=temperature_2m,precipitation,cloudcover,windspeed_10m,surface_pressure` +
+    `&hourly=temperature_2m,precipitation,cloudcover,windspeed_10m,winddirection_10m,surface_pressure` +
     `&forecast_days=6&timezone=auto`;
   const res = await fetch(url);
   if (!res.ok) throw new Error('weather_failed');
   const data = await res.json();
+  const HPA_TO_MMHG = 0.750062;
   return {
     times: data.hourly.time,               // локальные ISO-строки "YYYY-MM-DDTHH:00"
-    pressure: data.hourly.surface_pressure, // гПа
+    pressure: data.hourly.surface_pressure.map(v => v * HPA_TO_MMHG), // мм рт.ст.
     temp: data.hourly.temperature_2m,
     cloud: data.hourly.cloudcover,
     wind: data.hourly.windspeed_10m,
+    windDir: data.hourly.winddirection_10m,
     precip: data.hourly.precipitation,
     utcOffsetSeconds: data.utc_offset_seconds,
     timezone: data.timezone
@@ -414,10 +416,12 @@ function renderNow(){
   $('#score-value').style.color = scoreColor(interpolated);
   $('#score-label').textContent = categoryFor(interpolated);
 
-  // стрелка барометра: score 0 -> -90deg (влево), 50 -> 0deg (вверх), 100 -> +90deg (вправо)
-  const needleDeg = (interpolated - 50) * 1.8;
+  const ring = $('#gauge-ring');
+  const circumference = 540.35;
+  const offset = circumference * (1 - interpolated/100);
   requestAnimationFrame(() => {
-    $('#needle-group').setAttribute('transform', `rotate(${needleDeg} 100 100)`);
+    ring.style.stroke = scoreColor(interpolated);
+    ring.style.strokeDashoffset = offset;
   });
 
   const sol = getSolunarForIdx(idx);
@@ -427,12 +431,19 @@ function renderNow(){
   const w = state.weather;
   const grid = $('#conditions-grid');
   grid.innerHTML = '';
-  addCond(grid, 'Давление', Math.round(w.pressure[idx]) + ' гПа');
+  addCond(grid, 'Давление', Math.round(w.pressure[idx]) + ' мм рт.ст.');
   addCond(grid, 'Температура', Math.round(w.temp[idx]) + '°C');
-  addCond(grid, 'Ветер', w.wind[idx].toFixed(1) + ' м/с');
+  addCond(grid, 'Ветер', degToCompassRu(w.windDir[idx]) + ', ' + w.wind[idx].toFixed(1) + ' м/с');
   addCond(grid, 'Облачность', Math.round(w.cloud[idx]) + '%');
   addCond(grid, 'Осадки', w.precip[idx].toFixed(1) + ' мм/ч');
   addCond(grid, 'Фаза луны', moonEmoji(sol ? sol.illumination : 0.5) + ' ' + (moonPct!==null ? moonPct+'%' : '—'));
+}
+
+function degToCompassRu(deg){
+  if (deg === undefined || deg === null || isNaN(deg)) return '—';
+  const dirs = ['С','СВ','В','ЮВ','Ю','ЮЗ','З','СЗ'];
+  const idx = Math.round((((deg % 360) + 360) % 360) / 45) % 8;
+  return dirs[idx];
 }
 
 function getSolunarForIdx(idx){

@@ -190,39 +190,26 @@ html,body{
   box-shadow: var(--shadow-card);
 }
 
-.dial-wrap{
+.gauge-wrap{
   position: relative;
-  width: 100%;
-  max-width: 280px;
-  margin: 0 auto;
+  width: 210px;
+  height: 210px;
+  margin: 0 auto 6px;
 }
-.dial-svg{ width:100%; display:block; }
-
-.band{ fill:none; stroke-width: 12; stroke-linecap: butt; opacity: 0.9; }
-.band-low{ stroke: var(--low); }
-.band-mid{ stroke: var(--mid); }
-.band-good2{ stroke: var(--good-2); }
-.band-good{ stroke: var(--good); }
-
-.ticks line{ stroke: var(--bg-panel); stroke-width: 2; }
-.tick-labels text{
-  font-family: var(--font-mono);
-  font-size: 9px;
-  fill: var(--ink-faint);
+.gauge-svg{ width:100%; height:100%; transform: rotate(-90deg); }
+.gauge-track{
+  fill:none; stroke: var(--line); stroke-width: 12;
+}
+.gauge-ring{
+  fill:none; stroke: var(--good); stroke-width: 12; stroke-linecap: round;
+  stroke-dasharray: 540.35; stroke-dashoffset: 540.35;
+  transition: stroke-dashoffset 1s cubic-bezier(.2,.9,.25,1), stroke .6s ease;
 }
 
-.needle{
-  stroke: var(--ink);
-  stroke-width: 3;
-  stroke-linecap: round;
-  transition: transform 1s cubic-bezier(.2,.9,.25,1);
-}
-#needle-group{ transition: transform 1s cubic-bezier(.2,.9,.25,1); }
-.pivot{ fill: var(--ink); }
-
-.dial-readout{
-  text-align: center;
-  margin-top: -6px;
+.gauge-center{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center;
 }
 .score-value{
   font-family: var(--font-mono);
