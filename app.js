@@ -379,8 +379,6 @@ async function loadForecast(lat, lon, placeLabel){
     state.solunarByDayCache = solunarByDay;
     state.lat = lat; state.lon = lon;
 
-    localStorage.setItem('fish_last_place', JSON.stringify({ lat, lon, label: placeLabel }));
-
     $('#resolved-place').textContent = placeLabel;
     clearStatus();
     renderNow();
@@ -691,24 +689,25 @@ $('#locate-btn').addEventListener('click', () => {
 });
 
 /* =====================================================================
-   СТАРТ: восстановление последнего места
+   СТАРТ: намеренно без восстановления состояния.
+   Каждое обновление страницы — чистый лист: место не запоминается,
+   прогноз не хранится, никакого локального кэша данных.
    ===================================================================== */
 (function init(){
-  const saved = localStorage.getItem('fish_last_place');
-  if (saved){
-    try{
-      const { lat, lon, label } = JSON.parse(saved);
-      input.value = label;
-      loadForecast(lat, lon, label);
-      return;
-    }catch(e){}
-  }
+  // подчистка данных, оставшихся от прежних версий приложения (localStorage)
+  try{ localStorage.removeItem('fish_last_place'); }catch(e){}
   setStatus('Укажите населённый пункт или нажмите на значок геолокации.');
 })();
 
 /* =====================================================================
    SERVICE WORKER
+   Регистрируется только чтобы приложение можно было установить на экран
+   (критерий PWA), но ничего не кэширует — см. sw.js. Заодно вычищаем
+   кэши, оставшиеся от прежних версий, где кэширование было включено.
    ===================================================================== */
+if ('caches' in window){
+  caches.keys().then((keys) => keys.forEach((k) => caches.delete(k)));
+}
 if ('serviceWorker' in navigator){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('sw.js').catch(() => {});
