@@ -1,0 +1,17 @@
+{
+  "name": "Клёв — прогноз активности рыбы",
+  "short_name": "Клёв",
+  "description": "Барометрический и солунарный прогноз клёва по населённому пункту или геолокации",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EEF3F5",
+  "theme_color": "#0B2A4A",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

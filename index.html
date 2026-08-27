@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B2A4A">
+<title>Клёв — прогноз активности рыбы</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== Header ===== -->
+  <header class="app-header">
+    <div class="eyebrow">Барометрический прогноз</div>
+    <h1 class="brand">Клёв</h1>
+    <p class="tagline">Давление, луна и небо — в одном показании</p>
+  </header>
+
+  <!-- ===== Search ===== -->
+  <section class="search-block">
+    <div class="search-row">
+      <div class="search-field">
+        <input id="place-input" type="text" placeholder="Населённый пункт" autocomplete="off" inputmode="search">
+        <ul id="suggestions" class="suggestions hidden"></ul>
+      </div>
+      <button id="locate-btn" class="icon-btn" title="Определить моё местоположение" aria-label="Определить моё местоположение">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="resolved-place" class="resolved-place">Укажите место или разрешите геолокацию</div>
+  </section>
+
+  <!-- ===== Status ===== -->
+  <div id="status-line" class="status-line hidden"></div>
+
+  <!-- ===== Main forecast card: барометр ===== -->
+  <section id="main-card" class="main-card hidden">
+
+    <div class="dial-wrap">
+      <svg id="dial-svg" viewBox="0 0 200 128" class="dial-svg">
+        <path d="M10,100 A90,90 0 0 1 36.4,36.4" class="band band-low"></path>
+        <path d="M36.4,36.4 A90,90 0 0 1 100,10" class="band band-mid"></path>
+        <path d="M100,10 A90,90 0 0 1 163.6,36.4" class="band band-good2"></path>
+        <path d="M163.6,36.4 A90,90 0 0 1 190,100" class="band band-good"></path>
+
+        <g class="ticks">
+          <line x1="10" y1="100" x2="18.9" y2="100"></line>
+          <line x1="36.4" y1="36.4" x2="42.7" y2="42.7"></line>
+          <line x1="100" y1="10" x2="100" y2="19"></line>
+          <line x1="163.6" y1="36.4" x2="157.3" y2="42.7"></line>
+          <line x1="190" y1="100" x2="181.1" y2="100"></line>
+        </g>
+        <g class="tick-labels">
+          <text x="6" y="115">0</text>
+          <text x="26" y="30">25</text>
+          <text x="100" y="7" text-anchor="middle">50</text>
+          <text x="174" y="30" text-anchor="end">75</text>
+          <text x="194" y="115" text-anchor="end">100</text>
+        </g>
+
+        <g id="needle-group" transform="rotate(0 100 100)">
+          <line x1="100" y1="100" x2="100" y2="26" class="needle"></line>
+        </g>
+        <circle cx="100" cy="100" r="7" class="pivot"></circle>
+      </svg>
+      <div class="dial-readout">
+        <div id="score-value" class="score-value">--%</div>
+        <div id="score-label" class="score-label">Загрузка</div>
+      </div>
+    </div>
+
+    <div class="conditions-grid" id="conditions-grid">
+      <!-- filled by JS -->
+    </div>
+  </section>
+
+  <!-- ===== Best slots ===== -->
+  <section id="slots-section" class="slots-section hidden">
+    <h2 class="section-title">Лучшие окна</h2>
+    <div id="slots-list" class="slots-list"></div>
+  </section>
+
+  <!-- ===== Day tabs + chart ===== -->
+  <section id="chart-section" class="chart-section hidden">
+    <h2 class="section-title">Прогноз по часам</h2>
+    <div id="day-tabs" class="day-tabs"></div>
+    <div class="chart-wrap">
+      <canvas id="chart-canvas"></canvas>
+      <div id="chart-tooltip" class="chart-tooltip hidden"></div>
+    </div>
+  </section>
+
+  <footer class="app-footer">
+    <p>Модель: солунарные периоды × погода (давление, ветер, температура, осадки, облачность) × сезон.</p>
+    <p class="attrib">Гео и погода: OpenStreetMap Nominatim, Open&#8209;Meteo. Работает офлайн с последними загруженными данными.</p>
+  </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
